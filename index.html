@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111114">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Zorky Sound">
+  <meta name="description" content="Личная музыкальная библиотека, которая работает офлайн.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>Zorky Sound</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">z</span><span>ZORKY <b>SOUND</b></span></div>
+      <button class="icon-btn" id="addTop" aria-label="Добавить музыку">＋</button>
+    </header>
+
+    <main>
+      <section class="view active" id="homeView">
+        <div class="hero">
+          <div class="eyebrow">ТВОЯ МУЗЫКА. ТВОИ ПРАВИЛА.</div>
+          <h1>Слушай<br><em>своё.</em></h1>
+          <p>Личная библиотека. Без рекламы. Даже без интернета.</p>
+          <button class="primary-btn" id="heroAdd">＋ Добавить музыку</button>
+        </div>
+        <div class="section-head"><h2>Недавно добавленные</h2><span id="trackCount">0 треков</span></div>
+        <div class="track-list" id="recentList"></div>
+        <div class="empty-state" id="emptyState">
+          <div class="empty-wave">〰</div>
+          <h3>Здесь пока тихо</h3>
+          <p>Добавь аудиофайлы с iPhone или импортируй прямую ссылку на аудио.</p>
+          <button class="outline-btn" id="emptyAdd">Выбрать файлы</button>
+        </div>
+      </section>
+
+      <section class="view" id="libraryView">
+        <div class="page-title"><div class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</div><h1>Библиотека</h1></div>
+        <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Трек, исполнитель или альбом"></div>
+        <div class="filter-row">
+          <button class="chip selected" data-filter="all">Все</button>
+          <button class="chip" data-filter="favorites">Избранное ♥</button>
+        </div>
+        <div class="track-list" id="libraryList"></div>
+        <div class="empty-state compact" id="libraryEmpty"><h3>Ничего не найдено</h3><p>Попробуй изменить запрос или добавь музыку.</p></div>
+      </section>
+
+      <section class="view" id="playlistsView">
+        <div class="page-title"><div class="eyebrow">СОБИРАЙ НАСТРОЕНИЕ</div><h1>Плейлисты</h1></div>
+        <button class="playlist-create" id="createPlaylist"><span>＋</span><div><b>Новый плейлист</b><small>Собери любимые треки вместе</small></div></button>
+        <div id="playlistList" class="playlist-grid"></div>
+        <div class="empty-state compact" id="playlistEmpty"><h3>Плейлистов пока нет</h3><p>Создай первый плейлист и добавляй в него треки из меню трека.</p></div>
+      </section>
+    </main>
+
+    <div class="mini-player hidden" id="miniPlayer">
+      <div class="mini-art" id="miniArt">♪</div>
+      <div class="mini-info"><b id="miniTitle">Трек</b><span id="miniArtist">Исполнитель</span></div>
+      <button class="icon-btn small" id="miniPlay">▶</button>
+      <button class="icon-btn small" id="miniNext">»</button>
+      <div class="mini-progress"><i id="miniProgress"></i></div>
+    </div>
+
+    <nav class="tabbar">
+      <button class="tab active" data-view="homeView"><span>⌂</span>Главная</button>
+      <button class="tab" data-view="libraryView"><span>▤</span>Музыка</button>
+      <button class="tab" data-view="playlistsView"><span>▦</span>Плейлисты</button>
+    </nav>
+  </div>
+
+  <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden>
+  <dialog id="playerDialog" class="player-dialog">
+    <div class="dialog-top"><button class="icon-btn" id="closePlayer">⌄</button><span>СЕЙЧАС ИГРАЕТ</span><button class="icon-btn" id="playerMore">•••</button></div>
+    <div class="big-art" id="bigArt"><span>♪</span><i></i></div>
+    <div class="now-meta"><div><h2 id="nowTitle">Название трека</h2><p id="nowArtist">Исполнитель</p></div><button class="heart-btn" id="nowFav">♡</button></div>
+    <div class="seek"><input type="range" id="seekBar" min="0" max="1000" value="0"><div><span id="currentTime">0:00</span><span id="duration">0:00</span></div></div>
+    <div class="controls"><button id="shuffleBtn" class="sub-control">⤨</button><button id="prevBtn" class="sub-control">|‹</button><button id="playBtn" class="play-main">▶</button><button id="nextBtn" class="sub-control">›|</button><button id="repeatBtn" class="sub-control">↻</button></div>
+    <div class="player-foot"><span>ЛОКАЛЬНАЯ БИБЛИОТЕКА</span><span id="offlineLabel">● ОФЛАЙН-ДОСТУП</span></div>
+  </dialog>
+
+  <dialog id="addDialog" class="small-dialog">
+    <div class="dialog-top"><b>Добавить музыку</b><button class="icon-btn" id="closeAdd">×</button></div>
+    <button class="add-option" id="chooseFiles"><span>♫</span><div><b>Выбрать аудиофайлы</b><small>Из приложения «Файлы» на iPhone</small></div></button>
+    <div class="url-import"><label for="urlInput">Или прямая ссылка на аудиофайл</label><input id="urlInput" type="url" placeholder="https://example.com/song.mp3"><button class="primary-btn" id="importUrl">Импортировать</button><small>Ссылка должна вести непосредственно на аудиофайл и разрешать загрузку с другого сайта (CORS).</small></div>
+  </dialog>
+
+  <dialog id="trackMenu" class="small-dialog">
+    <div class="dialog-top"><b>Действия с треком</b><button class="icon-btn" id="closeMenu">×</button></div>
+    <button class="add-option" id="menuFavorite"><span>♥</span><div><b>Добавить / убрать из избранного</b></div></button>
+    <button class="add-option" id="menuPlaylist"><span>＋</span><div><b>Добавить в плейлист</b></div></button>
+    <button class="add-option danger" id="menuDelete"><span>⌫</span><div><b>Удалить из библиотеки</b></div></button>
+  </dialog>
+
+  <audio id="audio" preload="metadata"></audio>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
